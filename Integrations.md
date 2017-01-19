@@ -6,5 +6,5 @@
 
 ```sh
 $ docker run --volume=/var/run/docker.sock:/var/run/docker.sock \
-  gliderlabs/logspout raw+tcp://ingest.mycorp.local:7651
+    gliderlabs/logspout raw+tcp://ingest.mycorp.local:7651
 ```
