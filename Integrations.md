@@ -1,3 +1,5 @@
+For the time being, these integrations assume a separate OK Log installation running outside of the system or cluster in question.
+
 # Docker
 
 [logspout](https://github.com/gliderlabs/logspout) provides a quick and easy way to forward all Docker logs on a given host to an OK Log ingester.
