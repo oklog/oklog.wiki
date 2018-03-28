@@ -166,3 +166,5 @@ spec:
     args: [bash, -c, 
            'for ((i = 0; ; i++)); do echo "$i: $(date)"; sleep 1; done']
 ```
+
+Also, @jhaynie has created an [OK Log Helm chart](https://github.com/pinpt/charts/tree/master/oklog).
