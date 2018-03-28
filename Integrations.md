@@ -53,6 +53,105 @@ spec:
               path: /var/run/docker.sock
 ```
 
+And here is an example StatefulSet and Service definition for OK Log itself, thanks to @jcftang.
+
+```yaml
+apiVersion: apps/v1beta1
+kind: StatefulSet
+metadata:
+  name: oklog
+  labels:
+    app: oklog
+spec:
+  replicas: 1
+  serviceName: "oklog"
+  selector:
+    matchLabels:
+      app: oklog
+  template:
+    metadata:
+      name: oklog
+      labels:
+        app: oklog
+    spec:
+      containers:
+      - name: oklog
+        image: zvelo/oklog:latest
+        imagePullPolicy: Always
+        ports:
+          - name: api
+            containerPort: 7650
+          - name: ingest-fast
+            containerPort: 7651
+          - name: ingest-durable
+            containerPort: 7652
+          - name: ingest-bulk
+            containerPort: 7653
+          - name: cluster
+            containerPort: 7659
+        args:
+          - ingeststore
+          - -store.segment-replication-factor
+          - "1"
+          - -store.segment-retain
+          - 30m
+          - -store.segment-purge
+          - 5m
+          - -store.path
+          - /data/store
+          - -ingest.path
+          - /data/ingest
+        volumeMounts:
+          - name: oklog
+            mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: oklog
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: gp2
+      resources:
+        requests:
+          storage: 10Gi
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: oklog
+  name: oklog
+spec:
+  loadBalancerSourceRanges:
+  - 192.168.0.1/32
+  externalTrafficPolicy: Cluster
+  ports:
+  - name: api-80
+    port: 80
+    targetPort: 7650
+    protocol: TCP
+  - name: api-default
+    port: 7650
+    targetPort: 7650
+    protocol: TCP
+  - name: ingest-fast
+    port: 7651
+    targetPort: 7651
+  - name: ingest-durable
+    port: 7652
+    targetPort: 7652
+  - name: ingest-bulk
+    port: 7653
+    targetPort: 7653
+  - name: cluster
+    port: 7659
+    targetPort: 7659
+  selector:
+    app: oklog
+  sessionAffinity: None
+  type: LoadBalancer
+```
+
 You can use [counter-pod.yaml](https://kubernetes.io/docs/user-guide/logging/overview/) manifest to generate some test logs.
 
 ```yaml
